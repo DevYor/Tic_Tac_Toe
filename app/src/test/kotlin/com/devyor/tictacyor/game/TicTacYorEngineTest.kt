@@ -1,6 +1,7 @@
 package com.devyor.tictacyor.game
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -152,5 +153,103 @@ class TicTacYorEngineTest {
 
         val reset = TicTacYorEngine.resetAll()
         assertEquals(GameState(), reset)
+    }
+
+    @Test
+    fun startNewSession_setsRequestedGameModeAndCleanBoard() {
+        val aiSession = TicTacYorEngine.startNewSession(GameMode.VS_AI)
+        assertEquals(GameMode.VS_AI, aiSession.gameMode)
+        assertEquals(List(9) { null }, aiSession.board)
+        assertEquals(Player.X, aiSession.currentPlayer)
+        assertEquals(GameStatus.IN_PROGRESS, aiSession.status)
+
+        val twoPlayerSession = TicTacYorEngine.startNewSession(GameMode.TWO_PLAYERS)
+        assertEquals(GameMode.TWO_PLAYERS, twoPlayerSession.gameMode)
+        assertEquals(List(9) { null }, twoPlayerSession.board)
+    }
+
+    @Test
+    fun resetAll_preservesRequestedGameMode() {
+        val resetAi = TicTacYorEngine.resetAll(GameMode.VS_AI)
+        assertEquals(GameMode.VS_AI, resetAi.gameMode)
+        assertEquals(0, resetAi.xScore)
+        assertEquals(0, resetAi.oScore)
+        assertEquals(0, resetAi.drawScore)
+    }
+
+    @Test
+    fun chooseAiMove_takesImmediateWinningMove() {
+        val state = GameState(
+            board = listOf(
+                Player.X, Player.X, null,
+                Player.O, Player.O, null,
+                Player.X, null, null,
+            ),
+            currentPlayer = Player.O,
+            gameMode = GameMode.VS_AI,
+        )
+
+        assertEquals(5, TicTacYorEngine.chooseAiMove(state))
+        val updated = TicTacYorEngine.makeAiMove(state)
+        assertEquals(GameStatus.O_WINS, updated.status)
+        assertEquals(listOf(3, 4, 5), updated.winningLine)
+    }
+
+    @Test
+    fun chooseAiMove_blocksImmediateOpponentWin() {
+        val state = GameState(
+            board = listOf(
+                Player.X, Player.X, null,
+                null, Player.O, null,
+                null, null, null,
+            ),
+            currentPlayer = Player.O,
+            gameMode = GameMode.VS_AI,
+        )
+
+        assertEquals(2, TicTacYorEngine.chooseAiMove(state))
+    }
+
+    @Test
+    fun makeAiMove_neverLosesAgainstAllPossibleFirstMoves_andIgnoresInvalidTurns() {
+        val xTurnState = TicTacYorEngine.startNewSession(GameMode.VS_AI)
+        assertNull(TicTacYorEngine.chooseAiMove(xTurnState))
+        assertEquals(xTurnState, TicTacYorEngine.makeAiMove(xTurnState))
+
+        val finishedState = GameState(
+            board = listOf(
+                Player.X, Player.X, Player.X,
+                Player.O, Player.O, null,
+                null, null, null,
+            ),
+            currentPlayer = Player.O,
+            status = GameStatus.X_WINS,
+            winningLine = listOf(0, 1, 2),
+            gameMode = GameMode.VS_AI,
+        )
+        assertNull(TicTacYorEngine.chooseAiMove(finishedState))
+        assertEquals(finishedState, TicTacYorEngine.makeAiMove(finishedState))
+
+        fun assertAiNeverLoses(state: GameState) {
+            if (state.status != GameStatus.IN_PROGRESS) {
+                assertTrue(
+                    "AI (O) should never lose, got ${state.status}",
+                    state.status == GameStatus.O_WINS || state.status == GameStatus.DRAW,
+                )
+                return
+            }
+
+            if (state.currentPlayer == Player.X) {
+                for (index in 0..8) {
+                    if (state.board[index] == null) {
+                        assertAiNeverLoses(TicTacYorEngine.makeMove(state, index))
+                    }
+                }
+            } else {
+                assertAiNeverLoses(TicTacYorEngine.makeAiMove(state))
+            }
+        }
+
+        assertAiNeverLoses(TicTacYorEngine.startNewSession(GameMode.VS_AI))
     }
 }

@@ -1,5 +1,6 @@
 package com.devyor.tictacyor.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -26,8 +28,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,32 +49,75 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.devyor.tictacyor.R
+import com.devyor.tictacyor.game.GameMode
 import com.devyor.tictacyor.game.GameState
 import com.devyor.tictacyor.game.GameStatus
 import com.devyor.tictacyor.game.Player
 import com.devyor.tictacyor.game.TicTacYorEngine
 import com.devyor.tictacyor.ui.theme.TicTacYorTheme
+import kotlinx.coroutines.delay
 
 @Composable
-fun TicTacYorScreen(modifier: Modifier = Modifier) {
+fun TicTacYorScreen(
+    onExitApp: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
+    var selectedMode by remember { mutableStateOf<GameMode?>(null) }
     var gameState by remember { mutableStateOf(GameState()) }
 
-    TicTacYorContent(
-        state = gameState,
-        onCellClick = { index -> gameState = TicTacYorEngine.makeMove(gameState, index) },
-        onNewGame = { gameState = TicTacYorEngine.resetBoard(gameState) },
-        onResetScores = { gameState = TicTacYorEngine.resetAll() },
-        modifier = modifier,
-    )
+    BackHandler(enabled = selectedMode != null) {
+        selectedMode = null
+    }
+
+    val activeMode = selectedMode
+    if (activeMode == null) {
+        MainMenuContent(
+            onSelectMode = { mode ->
+                gameState = TicTacYorEngine.startNewSession(mode)
+                selectedMode = mode
+            },
+            onExitApp = onExitApp,
+            modifier = modifier,
+        )
+    } else {
+        LaunchedEffect(
+            gameState.board,
+            gameState.status,
+            gameState.currentPlayer,
+            gameState.gameMode,
+        ) {
+            if (
+                gameState.gameMode == GameMode.VS_AI &&
+                gameState.status == GameStatus.IN_PROGRESS &&
+                gameState.currentPlayer == Player.O
+            ) {
+                delay(350L)
+                gameState = TicTacYorEngine.makeAiMove(gameState)
+            }
+        }
+
+        TicTacYorContent(
+            state = gameState,
+            onCellClick = { index ->
+                val isHumanTurn =
+                    gameState.gameMode != GameMode.VS_AI || gameState.currentPlayer == Player.X
+                if (isHumanTurn) {
+                    gameState = TicTacYorEngine.makeMove(gameState, index)
+                }
+            },
+            onNewGame = { gameState = TicTacYorEngine.resetBoard(gameState) },
+            onResetScores = { gameState = TicTacYorEngine.resetAll(gameState.gameMode) },
+            onBackToMenu = { selectedMode = null },
+            modifier = modifier,
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TicTacYorContent(
-    state: GameState,
-    onCellClick: (Int) -> Unit,
-    onNewGame: () -> Unit,
-    onResetScores: () -> Unit,
+fun MainMenuContent(
+    onSelectMode: (GameMode) -> Unit,
+    onExitApp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -95,11 +142,227 @@ fun TicTacYorContent(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Card(
+                modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                        ) {
+                            Text(
+                                text = "X",
+                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+                                fontSize = 32.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
+                        Text(
+                            text = "VS",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                        ) {
+                            Text(
+                                text = "O",
+                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+                                fontSize = 32.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        text = "Elige el modo de juego",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(28.dp))
+
+            Column(
+                modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Button(
+                    onClick = { onSelectMode(GameMode.VS_AI) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = "Jugar contra la IA" },
+                    shape = RoundedCornerShape(16.dp),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = "Jugar contra la IA",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = "Un jugador (Tú eres X vs IA)",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+
+                Button(
+                    onClick = { onSelectMode(GameMode.TWO_PLAYERS) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = "Jugar entre dos" },
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.tertiary,
+                        contentColor = MaterialTheme.colorScheme.onTertiary,
+                    ),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = "Jugar entre dos",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = "Dos jugadores en el mismo dispositivo",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                OutlinedButton(
+                    onClick = onExitApp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = "Salir de la aplicación" },
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
+                ) {
+                    Text(
+                        text = "Salir",
+                        modifier = Modifier.padding(vertical = 6.dp),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TicTacYorContent(
+    state: GameState,
+    onCellClick: (Int) -> Unit,
+    onNewGame: () -> Unit,
+    onResetScores: () -> Unit,
+    onBackToMenu: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val modeSubtitle = when (state.gameMode) {
+        GameMode.VS_AI -> "Contra la IA"
+        GameMode.TWO_PLAYERS -> "2 Jugadores"
+    }
+    val isBoardInteractive = state.status == GameStatus.IN_PROGRESS &&
+        !(state.gameMode == GameMode.VS_AI && state.currentPlayer == Player.O)
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            CenterAlignedTopAppBar(
+                navigationIcon = {
+                    TextButton(
+                        onClick = onBackToMenu,
+                        modifier = Modifier.semantics {
+                            contentDescription = "Volver al menú inicial"
+                        },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
+                    ) {
+                        Text(
+                            text = "← Menú",
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                },
+                title = {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = modeSubtitle,
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+            )
+        },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             ScoreboardRow(
+                gameMode = state.gameMode,
                 xScore = state.xScore,
                 drawScore = state.drawScore,
                 oScore = state.oScore,
@@ -115,7 +378,7 @@ fun TicTacYorContent(
             GameBoard(
                 board = state.board,
                 winningLine = state.winningLine,
-                isInteractive = state.status == GameStatus.IN_PROGRESS,
+                isInteractive = isBoardInteractive,
                 onCellClick = onCellClick,
                 modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth(),
             )
@@ -148,18 +411,22 @@ fun TicTacYorContent(
 
 @Composable
 private fun ScoreboardRow(
+    gameMode: GameMode,
     xScore: Int,
     drawScore: Int,
     oScore: Int,
     activePlayer: Player?,
     modifier: Modifier = Modifier,
 ) {
+    val xLabel = if (gameMode == GameMode.VS_AI) "Tú (X)" else "Jugador X"
+    val oLabel = if (gameMode == GameMode.VS_AI) "IA (O)" else "Jugador O"
+
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         ScoreCard(
-            label = "Jugador X",
+            label = xLabel,
             score = xScore,
             isActive = activePlayer == Player.X,
             accentColor = MaterialTheme.colorScheme.primary,
@@ -173,7 +440,7 @@ private fun ScoreboardRow(
             modifier = Modifier.weight(1f),
         )
         ScoreCard(
-            label = "Jugador O",
+            label = oLabel,
             score = oScore,
             isActive = activePlayer == Player.O,
             accentColor = MaterialTheme.colorScheme.tertiary,
@@ -231,26 +498,27 @@ private fun StatusBanner(
     state: GameState,
     modifier: Modifier = Modifier,
 ) {
+    val isVsAi = state.gameMode == GameMode.VS_AI
     val (message, containerColor, contentColor) = when (state.status) {
         GameStatus.IN_PROGRESS -> when (state.currentPlayer) {
             Player.X -> Triple(
-                "Turno de X",
+                if (isVsAi) "Tu turno (X)" else "Turno de X",
                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f),
                 MaterialTheme.colorScheme.primary,
             )
             Player.O -> Triple(
-                "Turno de O",
+                if (isVsAi) "Turno de la IA (O)..." else "Turno de O",
                 MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.25f),
                 MaterialTheme.colorScheme.tertiary,
             )
         }
         GameStatus.X_WINS -> Triple(
-            "¡Ganó X!",
+            if (isVsAi) "¡Ganaste!" else "¡Ganó X!",
             MaterialTheme.colorScheme.primaryContainer,
             MaterialTheme.colorScheme.onPrimaryContainer,
         )
         GameStatus.O_WINS -> Triple(
-            "¡Ganó O!",
+            if (isVsAi) "¡Ganó la IA!" else "¡Ganó O!",
             MaterialTheme.colorScheme.tertiaryContainer,
             MaterialTheme.colorScheme.onTertiaryContainer,
         )
@@ -385,6 +653,17 @@ private fun BoardCell(
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
+private fun MainMenuPreview() {
+    TicTacYorTheme {
+        MainMenuContent(
+            onSelectMode = {},
+            onExitApp = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
 private fun TicTacYorScreenPreview() {
     TicTacYorTheme {
         TicTacYorContent(
@@ -404,6 +683,7 @@ private fun TicTacYorScreenPreview() {
             onCellClick = {},
             onNewGame = {},
             onResetScores = {},
+            onBackToMenu = {},
         )
     }
 }
