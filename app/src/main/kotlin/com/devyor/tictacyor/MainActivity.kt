@@ -17,7 +17,14 @@ class MainActivity : ComponentActivity() {
 
     enableEdgeToEdge()
     setContent {
-      TicTacYorTheme { Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { TicTacYorScreen() } }
+      TicTacYorTheme {
+        Surface(
+          modifier = Modifier.fillMaxSize(),
+          color = MaterialTheme.colorScheme.background,
+        ) {
+          TicTacYorScreen(onExitApp = { finish() })
+        }
+      }
     }
   }
 }
