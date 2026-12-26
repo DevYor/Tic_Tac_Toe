@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -127,7 +127,7 @@ fun MainMenuContent(
                 title = {
                     Text(
                         text = stringResource(R.string.app_name),
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Normal,
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -148,11 +148,11 @@ fun MainMenuContent(
         ) {
             Card(
                 modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
+                shape = RectangleShape,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(3.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Column(
                     modifier = Modifier
@@ -166,32 +166,32 @@ fun MainMenuContent(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RectangleShape,
                             color = MaterialTheme.colorScheme.primaryContainer,
                         ) {
                             Text(
                                 text = "X",
                                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
-                                fontSize = 32.sp,
-                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Normal,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                         }
                         Text(
                             text = "VS",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Normal,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RectangleShape,
                             color = MaterialTheme.colorScheme.tertiaryContainer,
                         ) {
                             Text(
                                 text = "O",
                                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
-                                fontSize = 32.sp,
-                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Normal,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                             )
                         }
@@ -202,7 +202,7 @@ fun MainMenuContent(
                     Text(
                         text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Normal,
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
                     )
@@ -226,16 +226,17 @@ fun MainMenuContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics { contentDescription = "Jugar contra la IA" },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RectangleShape,
                 ) {
                     Column(
                         modifier = Modifier.padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text(
                             text = "Jugar contra la IA",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Normal,
                         )
                         Text(
                             text = "Un jugador (Tú eres X vs IA)",
@@ -249,7 +250,7 @@ fun MainMenuContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics { contentDescription = "Jugar entre dos" },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RectangleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.tertiary,
                         contentColor = MaterialTheme.colorScheme.onTertiary,
@@ -258,15 +259,17 @@ fun MainMenuContent(
                     Column(
                         modifier = Modifier.padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text(
                             text = "Jugar entre dos",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Normal,
                         )
                         Text(
                             text = "Dos jugadores en el mismo dispositivo",
                             style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }
@@ -278,8 +281,8 @@ fun MainMenuContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics { contentDescription = "Salir de la aplicación" },
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error),
+                    shape = RectangleShape,
+                    border = BorderStroke(3.dp, MaterialTheme.colorScheme.error),
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
@@ -288,7 +291,7 @@ fun MainMenuContent(
                         text = "Salir",
                         modifier = Modifier.padding(vertical = 6.dp),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Normal,
                     )
                 }
             }
@@ -328,8 +331,8 @@ fun TicTacYorContent(
                         ),
                     ) {
                         Text(
-                            text = "← Menú",
-                            fontWeight = FontWeight.SemiBold,
+                            text = "< Menú",
+                            fontWeight = FontWeight.Normal,
                         )
                     }
                 },
@@ -337,7 +340,7 @@ fun TicTacYorContent(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             text = stringResource(R.string.app_name),
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Normal,
                         )
                         Text(
                             text = modeSubtitle,
@@ -392,17 +395,17 @@ fun TicTacYorContent(
                 Button(
                     onClick = onNewGame,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RectangleShape,
                 ) {
-                    Text(text = "Nueva partida")
+                    Text(text = "Nueva")
                 }
 
                 OutlinedButton(
                     onClick = onResetScores,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RectangleShape,
                 ) {
-                    Text(text = "Reiniciar marcador")
+                    Text(text = "Reset")
                 }
             }
         }
@@ -459,8 +462,8 @@ private fun ScoreCard(
 ) {
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
-        border = if (isActive) BorderStroke(2.dp, accentColor) else null,
+        shape = RectangleShape,
+        border = if (isActive) BorderStroke(4.dp, accentColor) else null,
         colors = CardDefaults.cardColors(
             containerColor = if (isActive) {
                 MaterialTheme.colorScheme.surfaceVariant
@@ -479,14 +482,14 @@ private fun ScoreCard(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
                 color = accentColor,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Normal,
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = score.toString(),
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Normal,
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
@@ -531,14 +534,14 @@ private fun StatusBanner(
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
+        shape = RectangleShape,
         color = containerColor,
     ) {
         Text(
             text = message,
             modifier = Modifier.padding(vertical = 12.dp, horizontal = 16.dp),
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Normal,
             color = contentColor,
             textAlign = TextAlign.Center,
         )
@@ -589,7 +592,7 @@ private fun BoardCell(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RectangleShape
     val cellStateLabel = when (player) {
         Player.X -> "X"
         Player.O -> "O"
@@ -635,15 +638,15 @@ private fun BoardCell(
             ),
         shape = shape,
         color = containerColor,
-        border = BorderStroke(if (isWinningCell) 3.dp else 1.5.dp, borderColor),
+        border = BorderStroke(if (isWinningCell) 5.dp else 3.dp, borderColor),
         tonalElevation = if (isWinningCell) 4.dp else 1.dp,
     ) {
         Box(contentAlignment = Alignment.Center) {
             if (player != null) {
                 Text(
                     text = player.name,
-                    fontSize = 44.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 38.sp,
+                    fontWeight = FontWeight.Normal,
                     color = symbolColor,
                 )
             }
@@ -687,3 +690,5 @@ private fun TicTacYorScreenPreview() {
         )
     }
 }
+
+
