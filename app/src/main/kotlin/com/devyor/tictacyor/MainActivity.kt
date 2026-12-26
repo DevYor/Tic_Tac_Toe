@@ -10,12 +10,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import com.devyor.tictacyor.audio.RetroSoundManager
 import com.devyor.tictacyor.ui.TicTacYorScreen
 import com.devyor.tictacyor.ui.theme.TicTacYorTheme
 
 class MainActivity : ComponentActivity() {
+
+  private lateinit var soundManager: RetroSoundManager
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+
+    soundManager = RetroSoundManager(this)
 
     enableEdgeToEdge(
       statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
@@ -27,9 +33,27 @@ class MainActivity : ComponentActivity() {
           modifier = Modifier.fillMaxSize(),
           color = MaterialTheme.colorScheme.background,
         ) {
-          TicTacYorScreen(onExitApp = { finish() })
+          TicTacYorScreen(
+            audioController = soundManager,
+            onExitApp = { finish() },
+          )
         }
       }
     }
+  }
+
+  override fun onResume() {
+    super.onResume()
+    soundManager.onResume()
+  }
+
+  override fun onPause() {
+    soundManager.onPause()
+    super.onPause()
+  }
+
+  override fun onDestroy() {
+    soundManager.release()
+    super.onDestroy()
   }
 }

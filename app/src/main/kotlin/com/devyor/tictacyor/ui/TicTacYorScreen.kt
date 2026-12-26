@@ -45,6 +45,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.devyor.tictacyor.R
+import com.devyor.tictacyor.audio.NoOpRetroAudioController
+import com.devyor.tictacyor.audio.RetroAudioController
 import com.devyor.tictacyor.game.GameMode
 import com.devyor.tictacyor.game.GameState
 import com.devyor.tictacyor.game.GameStatus
@@ -56,24 +58,58 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun TicTacYorScreen(
+    audioController: RetroAudioController = NoOpRetroAudioController,
     onExitApp: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var selectedMode by remember { mutableStateOf<GameMode?>(null) }
     var gameState by remember { mutableStateOf(GameState()) }
+    var isSoundEnabled by remember(audioController) { mutableStateOf(audioController.isSoundEnabled) }
+
+    val toggleSound: () -> Unit = {
+        val next = !isSoundEnabled
+        isSoundEnabled = next
+        audioController.setSoundEnabled(next)
+        if (next) {
+            audioController.playUiClick()
+        }
+    }
+
+    fun playMoveFeedback(previous: GameState, updated: GameState, movedPlayer: Player) {
+        if (updated == previous) return
+        when (updated.status) {
+            GameStatus.IN_PROGRESS -> {
+                if (movedPlayer == Player.X) audioController.playPlaceX()
+                else audioController.playPlaceO()
+            }
+            GameStatus.X_WINS -> audioController.playVictory()
+            GameStatus.O_WINS -> {
+                if (updated.gameMode == GameMode.VS_AI) audioController.playDefeat()
+                else audioController.playVictory()
+            }
+            GameStatus.DRAW -> audioController.playDraw()
+        }
+    }
 
     BackHandler(enabled = selectedMode != null) {
+        audioController.playUiClick()
         selectedMode = null
     }
 
     val activeMode = selectedMode
     if (activeMode == null) {
         MainMenuContent(
+            isSoundEnabled = isSoundEnabled,
+            onToggleSound = toggleSound,
             onSelectMode = { mode ->
+                audioController.playStartGame()
                 gameState = TicTacYorEngine.startNewSession(mode)
                 selectedMode = mode
             },
-            onExitApp = onExitApp,
+            onExitApp = {
+                audioController.playUiClick()
+                onExitApp()
+            },
             modifier = modifier,
         )
     } else {
@@ -89,22 +125,40 @@ fun TicTacYorScreen(
                 gameState.currentPlayer == Player.O
             ) {
                 delay(350L)
-                gameState = TicTacYorEngine.makeAiMove(gameState)
+                val previous = gameState
+                val updated = TicTacYorEngine.makeAiMove(previous)
+                gameState = updated
+                playMoveFeedback(previous, updated, Player.O)
             }
         }
 
         TicTacYorContent(
             state = gameState,
+            isSoundEnabled = isSoundEnabled,
+            onToggleSound = toggleSound,
             onCellClick = { index ->
                 val isHumanTurn =
                     gameState.gameMode != GameMode.VS_AI || gameState.currentPlayer == Player.X
                 if (isHumanTurn) {
-                    gameState = TicTacYorEngine.makeMove(gameState, index)
+                    val previous = gameState
+                    val mover = previous.currentPlayer
+                    val updated = TicTacYorEngine.makeMove(previous, index)
+                    gameState = updated
+                    playMoveFeedback(previous, updated, mover)
                 }
             },
-            onNewGame = { gameState = TicTacYorEngine.resetBoard(gameState) },
-            onResetScores = { gameState = TicTacYorEngine.resetAll(gameState.gameMode) },
-            onBackToMenu = { selectedMode = null },
+            onNewGame = {
+                audioController.playUiClick()
+                gameState = TicTacYorEngine.resetBoard(gameState)
+            },
+            onResetScores = {
+                audioController.playReset()
+                gameState = TicTacYorEngine.resetAll(gameState.gameMode)
+            },
+            onBackToMenu = {
+                audioController.playUiClick()
+                selectedMode = null
+            },
             modifier = modifier,
         )
     }
@@ -112,6 +166,8 @@ fun TicTacYorScreen(
 
 @Composable
 fun MainMenuContent(
+    isSoundEnabled: Boolean = true,
+    onToggleSound: () -> Unit = {},
     onSelectMode: (GameMode) -> Unit,
     onExitApp: () -> Unit,
     modifier: Modifier = Modifier,
@@ -163,16 +219,25 @@ fun MainMenuContent(
                             )
                         }
 
-                        Box(
-                            modifier = Modifier
-                                .background(ArcadeColors.SurfaceContainerHigh)
-                                .border(2.dp, ArcadeColors.Tertiary)
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
-                                text = "ARCADE",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = ArcadeColors.Tertiary,
+                            Box(
+                                modifier = Modifier
+                                    .background(ArcadeColors.SurfaceContainerHigh)
+                                    .border(2.dp, ArcadeColors.Tertiary)
+                                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                            ) {
+                                Text(
+                                    text = "ARCADE",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = ArcadeColors.Tertiary,
+                                )
+                            }
+                            SoundToggleButton(
+                                isSoundEnabled = isSoundEnabled,
+                                onToggleSound = onToggleSound,
                             )
                         }
                     }
@@ -437,6 +502,8 @@ private fun ArcadeMarqueeCard(modifier: Modifier = Modifier) {
 @Composable
 fun TicTacYorContent(
     state: GameState,
+    isSoundEnabled: Boolean = true,
+    onToggleSound: () -> Unit = {},
     onCellClick: (Int) -> Unit,
     onNewGame: () -> Unit,
     onResetScores: () -> Unit,
@@ -508,16 +575,25 @@ fun TicTacYorContent(
                         )
                     }
 
-                    Box(
-                        modifier = Modifier
-                            .background(modeBadgeBg)
-                            .border(2.dp, modeBadgeBorder)
-                            .padding(horizontal = 8.dp, vertical = 5.dp),
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = modeSubtitle,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = modeBadgeText,
+                        Box(
+                            modifier = Modifier
+                                .background(modeBadgeBg)
+                                .border(2.dp, modeBadgeBorder)
+                                .padding(horizontal = 8.dp, vertical = 5.dp),
+                        ) {
+                            Text(
+                                text = modeSubtitle,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = modeBadgeText,
+                            )
+                        }
+                        SoundToggleButton(
+                            isSoundEnabled = isSoundEnabled,
+                            onToggleSound = onToggleSound,
                         )
                     }
                 }
@@ -922,6 +998,32 @@ private fun BoardCell(
             Player.O -> PixelOSprite(modifier = Modifier.size(54.dp))
             null -> Unit
         }
+    }
+}
+
+@Composable
+private fun SoundToggleButton(
+    isSoundEnabled: Boolean,
+    onToggleSound: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val label = if (isSoundEnabled) "Silenciar sonido" else "Activar sonido"
+    ArcadeButton(
+        onClick = onToggleSound,
+        containerColor = ArcadeColors.SurfaceContainerHigh,
+        contentColor = if (isSoundEnabled) ArcadeColors.Primary else ArcadeColors.OnSurfaceVariant,
+        borderColor = if (isSoundEnabled) ArcadeColors.Primary else ArcadeColors.OutlineVariant,
+        shadowOffset = 2.dp,
+        showBevel = false,
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+        modifier = modifier.semantics { contentDescription = label },
+    ) {
+        PixelSpeakerIcon(
+            isSoundEnabled = isSoundEnabled,
+            tint = if (isSoundEnabled) ArcadeColors.Primary else ArcadeColors.OnSurfaceVariant,
+            mutedAccent = ArcadeColors.Secondary,
+            modifier = Modifier.size(16.dp),
+        )
     }
 }
 

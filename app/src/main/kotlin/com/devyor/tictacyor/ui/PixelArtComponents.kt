@@ -429,6 +429,47 @@ fun PixelTrophyIcon(
 }
 
 /**
+ * 12x12 pixel-art speaker icon for toggling 8-bit music and sound effects.
+ */
+@Composable
+fun PixelSpeakerIcon(
+    isSoundEnabled: Boolean,
+    tint: Color = ArcadeColors.OnSurface,
+    mutedAccent: Color = ArcadeColors.Secondary,
+    modifier: Modifier = Modifier.size(16.dp),
+) {
+    Canvas(modifier = modifier) {
+        val u = size.minDimension / 12f
+        fun pxRect(x: Int, y: Int, w: Int, h: Int, color: Color = tint) {
+            drawRect(color, Offset(x * u, y * u), Size(w * u, h * u))
+        }
+        // Speaker body & cone
+        pxRect(1, 4, 2, 4)
+        pxRect(3, 3, 2, 6)
+        pxRect(5, 2, 1, 8)
+
+        if (isSoundEnabled) {
+            // Inner wave
+            pxRect(7, 4, 1, 4)
+            // Outer wave
+            pxRect(9, 2, 1, 2)
+            pxRect(10, 4, 1, 4)
+            pxRect(9, 8, 1, 2)
+        } else {
+            // Pixel X mute mark
+            pxRect(7, 4, 1, 1, mutedAccent)
+            pxRect(8, 5, 1, 1, mutedAccent)
+            pxRect(9, 6, 1, 1, mutedAccent)
+            pxRect(10, 7, 1, 1, mutedAccent)
+            pxRect(10, 4, 1, 1, mutedAccent)
+            pxRect(9, 5, 1, 1, mutedAccent)
+            pxRect(8, 6, 1, 1, mutedAccent)
+            pxRect(7, 7, 1, 1, mutedAccent)
+        }
+    }
+}
+
+/**
  * Dashed arcade gold pixel strike-through line rendered over any winning 3-in-a-row line.
  */
 @Composable
