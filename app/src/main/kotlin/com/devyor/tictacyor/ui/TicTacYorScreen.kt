@@ -1,35 +1,31 @@
 package com.devyor.tictacyor.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,22 +34,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.devyor.tictacyor.R
 import com.devyor.tictacyor.game.GameMode
 import com.devyor.tictacyor.game.GameState
 import com.devyor.tictacyor.game.GameStatus
 import com.devyor.tictacyor.game.Player
 import com.devyor.tictacyor.game.TicTacYorEngine
+import com.devyor.tictacyor.ui.theme.ArcadeColors
 import com.devyor.tictacyor.ui.theme.TicTacYorTheme
 import kotlinx.coroutines.delay
 
@@ -113,193 +110,330 @@ fun TicTacYorScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainMenuContent(
     onSelectMode: (GameMode) -> Unit,
     onExitApp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        fontWeight = FontWeight.Normal,
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
-            )
-        },
-    ) { innerPadding ->
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(ArcadeColors.Surface),
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .systemBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 28.dp),
+                .padding(horizontal = 20.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Card(
-                modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
-                shape = RectangleShape,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                ),
-                border = BorderStroke(3.dp, MaterialTheme.colorScheme.outlineVariant),
+            // Top HUD Status Strip + App Title
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 420.dp)
+                    .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 28.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Surface(
-                            shape = RectangleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(12.dp)
+                                    .background(ArcadeColors.Success)
+                                    .border(1.dp, ArcadeColors.OnSuccess),
+                            )
                             Text(
-                                text = "X",
-                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Normal,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                text = "1UP READY",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = ArcadeColors.OnSurfaceVariant,
                             )
                         }
-                        Text(
-                            text = "VS",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Normal,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Surface(
-                            shape = RectangleShape,
-                            color = MaterialTheme.colorScheme.tertiaryContainer,
+
+                        Box(
+                            modifier = Modifier
+                                .background(ArcadeColors.SurfaceContainerHigh)
+                                .border(2.dp, ArcadeColors.Tertiary)
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
                         ) {
                             Text(
-                                text = "O",
-                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Normal,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                text = "ARCADE",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = ArcadeColors.Tertiary,
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    HorizontalDivider(
+                        thickness = 2.dp,
+                        color = ArcadeColors.OutlineVariant,
+                    )
+                }
 
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Normal,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        text = "Elige el modo de juego",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
+                PixelTitleText(
+                    text = stringResource(R.string.app_name),
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+
+            // Centerpiece Marquee + Mode Buttons
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 420.dp)
+                    .fillMaxWidth()
+                    .padding(vertical = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                ArcadeMarqueeCard(modifier = Modifier.fillMaxWidth())
+
+                Text(
+                    text = "Elige el modo de juego",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = ArcadeColors.Tertiary,
+                    textAlign = TextAlign.Center,
+                )
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    // Primary CTA: Jugar contra la IA
+                    ArcadeButton(
+                        onClick = { onSelectMode(GameMode.VS_AI) },
+                        containerColor = ArcadeColors.Primary,
+                        contentColor = ArcadeColors.OnPrimary,
+                        borderColor = ArcadeColors.OnPrimary,
+                        contentPadding = PaddingValues(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { contentDescription = "Jugar contra la IA" },
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .background(ArcadeColors.PrimaryContainer)
+                                    .border(2.dp, ArcadeColors.OnPrimary)
+                                    .padding(8.dp),
+                            ) {
+                                PixelRobotIcon(
+                                    tint = ArcadeColors.OnPrimaryContainer,
+                                    eyeColor = ArcadeColors.PrimaryContainer,
+                                )
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Text(
+                                    text = "Jugar contra la IA",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = ArcadeColors.OnPrimary,
+                                )
+                                Text(
+                                    text = "Un jugador (Tú eres X vs IA)",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = ArcadeColors.OnPrimary,
+                                )
+                            }
+                        }
+                    }
+
+                    // Secondary CTA: Jugar entre dos
+                    ArcadeButton(
+                        onClick = { onSelectMode(GameMode.TWO_PLAYERS) },
+                        containerColor = ArcadeColors.SecondaryContainer,
+                        contentColor = ArcadeColors.OnSecondaryContainer,
+                        borderColor = ArcadeColors.Secondary,
+                        contentPadding = PaddingValues(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { contentDescription = "Jugar entre dos" },
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .background(ArcadeColors.Secondary)
+                                    .border(2.dp, ArcadeColors.OnSecondary)
+                                    .padding(8.dp),
+                            ) {
+                                PixelTwoPlayersIcon(tint = ArcadeColors.OnSecondary)
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Text(
+                                    text = "Jugar entre dos",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = ArcadeColors.OnSecondaryContainer,
+                                )
+                                Text(
+                                    text = "Dos jugadores en el mismo dispositivo",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = ArcadeColors.OnSecondaryContainer,
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
-
+            // Bottom Exit Action + Edition Footer
             Column(
-                modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier
+                    .widthIn(max = 420.dp)
+                    .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Button(
-                    onClick = { onSelectMode(GameMode.VS_AI) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .semantics { contentDescription = "Jugar contra la IA" },
-                    shape = RectangleShape,
-                ) {
-                    Column(
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Text(
-                            text = "Jugar contra la IA",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Normal,
-                        )
-                        Text(
-                            text = "Un jugador (Tú eres X vs IA)",
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                }
-
-                Button(
-                    onClick = { onSelectMode(GameMode.TWO_PLAYERS) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .semantics { contentDescription = "Jugar entre dos" },
-                    shape = RectangleShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.tertiary,
-                        contentColor = MaterialTheme.colorScheme.onTertiary,
-                    ),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Text(
-                            text = "Jugar entre dos",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Normal,
-                        )
-                        Text(
-                            text = "Dos jugadores en el mismo dispositivo",
-                            style = MaterialTheme.typography.bodySmall,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                OutlinedButton(
+                ArcadeButton(
                     onClick = onExitApp,
+                    containerColor = ArcadeColors.SurfaceContainer,
+                    contentColor = ArcadeColors.OnSurface,
+                    borderColor = ArcadeColors.OutlineVariant,
+                    showBevel = false,
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics { contentDescription = "Salir de la aplicación" },
-                    shape = RectangleShape,
-                    border = BorderStroke(3.dp, MaterialTheme.colorScheme.error),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
                 ) {
                     Text(
                         text = "Salir",
-                        modifier = Modifier.padding(vertical = 6.dp),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Normal,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ArcadeColors.OnSurface,
                     )
                 }
+
+                Text(
+                    text = "EDICIÓN 8-BIT",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ArcadeColors.Outline,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+
+        CrtScanlinesOverlay()
+    }
+}
+
+@Composable
+private fun ArcadeMarqueeCard(modifier: Modifier = Modifier) {
+    ArcadePanel(
+        containerColor = ArcadeColors.SurfaceContainerLowest,
+        borderColor = ArcadeColors.OutlineVariant,
+        borderWidth = 4.dp,
+        shadowOffset = 4.dp,
+        modifier = modifier,
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            HudCornerBrackets(modifier = Modifier.matchParentSize())
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    // Player 1 (X)
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ArcadePanel(
+                            containerColor = ArcadeColors.SurfaceContainer,
+                            borderColor = ArcadeColors.Primary,
+                            borderWidth = 2.dp,
+                            shadowOffset = 2.dp,
+                        ) {
+                            PixelXSprite(
+                                modifier = Modifier
+                                    .padding(10.dp)
+                                    .size(54.dp),
+                            )
+                        }
+                        Text(
+                            text = "JUGADOR 1",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = ArcadeColors.Primary,
+                        )
+                    }
+
+                    // Center VS Badge
+                    ArcadePanel(
+                        containerColor = ArcadeColors.Tertiary,
+                        borderColor = ArcadeColors.OnTertiary,
+                        borderWidth = 2.dp,
+                        shadowOffset = 2.dp,
+                    ) {
+                        Text(
+                            text = "VS",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = ArcadeColors.OnTertiary,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        )
+                    }
+
+                    // Rival (O)
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ArcadePanel(
+                            containerColor = ArcadeColors.SurfaceContainer,
+                            borderColor = ArcadeColors.Secondary,
+                            borderWidth = 2.dp,
+                            shadowOffset = 2.dp,
+                        ) {
+                            PixelOSprite(
+                                modifier = Modifier
+                                    .padding(10.dp)
+                                    .size(54.dp),
+                            )
+                        }
+                        Text(
+                            text = "RIVAL",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = ArcadeColors.Secondary,
+                        )
+                    }
+                }
+
+                PixelDitherBar()
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TicTacYorContent(
     state: GameState,
@@ -313,102 +447,176 @@ fun TicTacYorContent(
         GameMode.VS_AI -> "Contra la IA"
         GameMode.TWO_PLAYERS -> "2 Jugadores"
     }
+    val modeBadgeBorder = when (state.gameMode) {
+        GameMode.VS_AI -> ArcadeColors.Primary
+        GameMode.TWO_PLAYERS -> ArcadeColors.Secondary
+    }
+    val modeBadgeBg = when (state.gameMode) {
+        GameMode.VS_AI -> ArcadeColors.PrimaryContainer
+        GameMode.TWO_PLAYERS -> ArcadeColors.SecondaryContainer
+    }
+    val modeBadgeText = when (state.gameMode) {
+        GameMode.VS_AI -> ArcadeColors.OnPrimaryContainer
+        GameMode.TWO_PLAYERS -> ArcadeColors.OnSecondaryContainer
+    }
+
     val isBoardInteractive = state.status == GameStatus.IN_PROGRESS &&
         !(state.gameMode == GameMode.VS_AI && state.currentPlayer == Player.O)
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            CenterAlignedTopAppBar(
-                navigationIcon = {
-                    TextButton(
-                        onClick = onBackToMenu,
-                        modifier = Modifier.semantics {
-                            contentDescription = "Volver al menú inicial"
-                        },
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        ),
-                    ) {
-                        Text(
-                            text = "< Menú",
-                            fontWeight = FontWeight.Normal,
-                        )
-                    }
-                },
-                title = {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            fontWeight = FontWeight.Normal,
-                        )
-                        Text(
-                            text = modeSubtitle,
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
-            )
-        },
-    ) { innerPadding ->
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(ArcadeColors.Surface),
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .systemBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            ScoreboardRow(
-                gameMode = state.gameMode,
-                xScore = state.xScore,
-                drawScore = state.drawScore,
-                oScore = state.oScore,
-                activePlayer = if (state.status == GameStatus.IN_PROGRESS) state.currentPlayer else null,
-                modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
-            )
-
-            StatusBanner(
-                state = state,
-                modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
-            )
-
-            GameBoard(
-                board = state.board,
-                winningLine = state.winningLine,
-                isInteractive = isBoardInteractive,
-                onCellClick = onCellClick,
-                modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth(),
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Row(
-                modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            // Top Bar: Back Button, Mode Badge, and Title
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 420.dp)
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Button(
-                    onClick = onNewGame,
-                    modifier = Modifier.weight(1f),
-                    shape = RectangleShape,
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(text = "Nueva")
+                    ArcadeButton(
+                        onClick = onBackToMenu,
+                        containerColor = ArcadeColors.SurfaceContainerHigh,
+                        contentColor = ArcadeColors.OnSurface,
+                        borderColor = ArcadeColors.OutlineVariant,
+                        shadowOffset = 2.dp,
+                        showBevel = false,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.semantics {
+                            contentDescription = "Volver al menú inicial"
+                        },
+                    ) {
+                        Text(
+                            text = "< Menú",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = ArcadeColors.OnSurface,
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .background(modeBadgeBg)
+                            .border(2.dp, modeBadgeBorder)
+                            .padding(horizontal = 8.dp, vertical = 5.dp),
+                    ) {
+                        Text(
+                            text = modeSubtitle,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = modeBadgeText,
+                        )
+                    }
                 }
 
-                OutlinedButton(
-                    onClick = onResetScores,
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = ArcadeColors.OnSurface,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                HorizontalDivider(
+                    thickness = 4.dp,
+                    color = ArcadeColors.OutlineVariant,
+                )
+            }
+
+            // Main Game Content: Scoreboard, Status Banner, 3x3 Board
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 420.dp)
+                    .fillMaxWidth()
+                    .padding(vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                ScoreboardRow(
+                    gameMode = state.gameMode,
+                    xScore = state.xScore,
+                    drawScore = state.drawScore,
+                    oScore = state.oScore,
+                    activePlayer = when (state.status) {
+                        GameStatus.IN_PROGRESS -> state.currentPlayer
+                        GameStatus.X_WINS -> Player.X
+                        GameStatus.O_WINS -> Player.O
+                        GameStatus.DRAW -> null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                StatusBanner(
+                    state = state,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                GameBoard(
+                    board = state.board,
+                    winningLine = state.winningLine,
+                    isInteractive = isBoardInteractive,
+                    onCellClick = onCellClick,
+                    modifier = Modifier
+                        .widthIn(max = 380.dp)
+                        .fillMaxWidth(),
+                )
+            }
+
+            // Bottom Action Buttons: Nueva + Reset
+            Row(
+                modifier = Modifier
+                    .widthIn(max = 420.dp)
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                ArcadeButton(
+                    onClick = onNewGame,
+                    containerColor = ArcadeColors.Primary,
+                    contentColor = ArcadeColors.OnPrimary,
+                    borderColor = ArcadeColors.OnPrimary,
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                     modifier = Modifier.weight(1f),
-                    shape = RectangleShape,
                 ) {
-                    Text(text = "Reset")
+                    Text(
+                        text = "Nueva",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ArcadeColors.OnPrimary,
+                    )
+                }
+
+                ArcadeButton(
+                    onClick = onResetScores,
+                    containerColor = ArcadeColors.SurfaceContainer,
+                    contentColor = ArcadeColors.OnSurface,
+                    borderColor = ArcadeColors.OutlineVariant,
+                    showBevel = false,
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = "Reset",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ArcadeColors.OnSurface,
+                    )
                 }
             }
         }
+
+        CrtScanlinesOverlay()
     }
 }
 
@@ -421,32 +629,32 @@ private fun ScoreboardRow(
     activePlayer: Player?,
     modifier: Modifier = Modifier,
 ) {
-    val xLabel = if (gameMode == GameMode.VS_AI) "Tú (X)" else "Jugador X"
-    val oLabel = if (gameMode == GameMode.VS_AI) "IA (O)" else "Jugador O"
+    val xLabel = if (gameMode == GameMode.VS_AI) "Tú (X)" else "Jug. X"
+    val oLabel = if (gameMode == GameMode.VS_AI) "IA (O)" else "Jug. O"
 
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         ScoreCard(
             label = xLabel,
             score = xScore,
             isActive = activePlayer == Player.X,
-            accentColor = MaterialTheme.colorScheme.primary,
+            accentColor = ArcadeColors.Primary,
             modifier = Modifier.weight(1f),
         )
         ScoreCard(
             label = "Empates",
             score = drawScore,
             isActive = false,
-            accentColor = MaterialTheme.colorScheme.secondary,
+            accentColor = ArcadeColors.OnSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
         ScoreCard(
             label = oLabel,
             score = oScore,
             isActive = activePlayer == Player.O,
-            accentColor = MaterialTheme.colorScheme.tertiary,
+            accentColor = ArcadeColors.Secondary,
             modifier = Modifier.weight(1f),
         )
     }
@@ -457,44 +665,63 @@ private fun ScoreCard(
     label: String,
     score: Int,
     isActive: Boolean,
-    accentColor: androidx.compose.ui.graphics.Color,
+    accentColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    Card(
+    ArcadePanel(
+        containerColor = if (isActive) {
+            ArcadeColors.SurfaceContainerHigh
+        } else {
+            ArcadeColors.SurfaceContainerLow
+        },
+        borderColor = if (isActive) accentColor else ArcadeColors.OutlineVariant,
+        borderWidth = 2.dp,
+        shadowOffset = 2.dp,
         modifier = modifier,
-        shape = RectangleShape,
-        border = if (isActive) BorderStroke(4.dp, accentColor) else null,
-        colors = CardDefaults.cardColors(
-            containerColor = if (isActive) {
-                MaterialTheme.colorScheme.surfaceVariant
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerLow
-            },
-        ),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp, horizontal = 8.dp),
+                .padding(vertical = 10.dp, horizontal = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = accentColor,
-                fontWeight = FontWeight.Normal,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (isActive) {
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .background(accentColor),
+                    )
+                }
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = accentColor,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                )
+            }
             Text(
                 text = score.toString(),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Normal,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.headlineMedium,
+                color = ArcadeColors.OnSurface,
+                textAlign = TextAlign.Center,
             )
         }
     }
 }
+
+private data class BannerStyle(
+    val message: String,
+    val containerColor: Color,
+    val borderColor: Color,
+    val contentColor: Color,
+    val showTrophy: Boolean = false,
+)
 
 @Composable
 private fun StatusBanner(
@@ -502,49 +729,67 @@ private fun StatusBanner(
     modifier: Modifier = Modifier,
 ) {
     val isVsAi = state.gameMode == GameMode.VS_AI
-    val (message, containerColor, contentColor) = when (state.status) {
+    val banner = when (state.status) {
         GameStatus.IN_PROGRESS -> when (state.currentPlayer) {
-            Player.X -> Triple(
-                if (isVsAi) "Tu turno (X)" else "Turno de X",
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f),
-                MaterialTheme.colorScheme.primary,
+            Player.X -> BannerStyle(
+                message = if (isVsAi) "Tu turno (X)" else "Turno de X",
+                containerColor = ArcadeColors.PrimaryContainer,
+                borderColor = ArcadeColors.Primary,
+                contentColor = ArcadeColors.OnPrimaryContainer,
             )
-            Player.O -> Triple(
-                if (isVsAi) "Turno de la IA (O)..." else "Turno de O",
-                MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.25f),
-                MaterialTheme.colorScheme.tertiary,
+            Player.O -> BannerStyle(
+                message = if (isVsAi) "Turno IA (O)..." else "Turno de O",
+                containerColor = ArcadeColors.SecondaryContainer,
+                borderColor = ArcadeColors.Secondary,
+                contentColor = ArcadeColors.OnSecondaryContainer,
             )
         }
-        GameStatus.X_WINS -> Triple(
-            if (isVsAi) "¡Ganaste!" else "¡Ganó X!",
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.onPrimaryContainer,
+        GameStatus.X_WINS -> BannerStyle(
+            message = if (isVsAi) "¡Ganaste!" else "¡Ganó X!",
+            containerColor = ArcadeColors.Success,
+            borderColor = ArcadeColors.OnSuccess,
+            contentColor = ArcadeColors.OnSuccess,
+            showTrophy = true,
         )
-        GameStatus.O_WINS -> Triple(
-            if (isVsAi) "¡Ganó la IA!" else "¡Ganó O!",
-            MaterialTheme.colorScheme.tertiaryContainer,
-            MaterialTheme.colorScheme.onTertiaryContainer,
+        GameStatus.O_WINS -> BannerStyle(
+            message = if (isVsAi) "¡Ganó la IA!" else "¡Ganó O!",
+            containerColor = if (isVsAi) ArcadeColors.Secondary else ArcadeColors.Success,
+            borderColor = if (isVsAi) ArcadeColors.OnSecondary else ArcadeColors.OnSuccess,
+            contentColor = if (isVsAi) ArcadeColors.OnSecondary else ArcadeColors.OnSuccess,
+            showTrophy = !isVsAi,
         )
-        GameStatus.DRAW -> Triple(
-            "¡Empate!",
-            MaterialTheme.colorScheme.secondaryContainer,
-            MaterialTheme.colorScheme.onSecondaryContainer,
+        GameStatus.DRAW -> BannerStyle(
+            message = "¡Empate!",
+            containerColor = ArcadeColors.TertiaryContainer,
+            borderColor = ArcadeColors.Tertiary,
+            contentColor = ArcadeColors.OnTertiaryContainer,
         )
     }
 
-    Surface(
+    ArcadePanel(
+        containerColor = banner.containerColor,
+        borderColor = banner.borderColor,
+        borderWidth = 2.dp,
+        shadowOffset = 4.dp,
         modifier = modifier,
-        shape = RectangleShape,
-        color = containerColor,
     ) {
-        Text(
-            text = message,
-            modifier = Modifier.padding(vertical = 12.dp, horizontal = 16.dp),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Normal,
-            color = contentColor,
-            textAlign = TextAlign.Center,
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (banner.showTrophy) {
+                PixelTrophyIcon(tint = banner.contentColor)
+            }
+            Text(
+                text = banner.message,
+                style = MaterialTheme.typography.headlineMedium,
+                color = banner.contentColor,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 
@@ -556,26 +801,51 @@ private fun GameBoard(
     onCellClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    ArcadePanel(
+        containerColor = ArcadeColors.SurfaceContainerLowest,
+        borderColor = ArcadeColors.OutlineVariant,
+        borderWidth = 4.dp,
+        shadowOffset = 4.dp,
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        for (row in 0 until 3) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+        Box(modifier = Modifier.fillMaxWidth()) {
+            HudCornerBrackets(modifier = Modifier.matchParentSize())
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
             ) {
-                for (col in 0 until 3) {
-                    val index = row * 3 + col
-                    val cellValue = board[index]
-                    val isWinningCell = index in winningLine
-                    BoardCell(
-                        index = index,
-                        player = cellValue,
-                        isWinningCell = isWinningCell,
-                        enabled = isInteractive && cellValue == null,
-                        onClick = { onCellClick(index) },
-                        modifier = Modifier.weight(1f),
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    for (row in 0 until 3) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            for (col in 0 until 3) {
+                                val index = row * 3 + col
+                                val cellValue = board[index]
+                                val isWinningCell = index in winningLine
+                                BoardCell(
+                                    index = index,
+                                    player = cellValue,
+                                    isWinningCell = isWinningCell,
+                                    enabled = isInteractive && cellValue == null,
+                                    onClick = { onCellClick(index) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (winningLine.size == 3) {
+                    WinningLineOverlay(
+                        winningLine = winningLine,
+                        modifier = Modifier.matchParentSize(),
                     )
                 }
             }
@@ -592,69 +862,70 @@ private fun BoardCell(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RectangleShape
-    val cellStateLabel = when (player) {
-        Player.X -> "X"
-        Player.O -> "O"
-        null -> "vacía"
+    val cellStateLabel = when {
+        isWinningCell && player == Player.X -> "X ganadora"
+        isWinningCell && player == Player.O -> "O ganadora"
+        player == Player.X -> "X"
+        player == Player.O -> "O"
+        else -> "vacía"
     }
     val cellDescription = "Casilla ${index + 1}, $cellStateLabel"
 
     val containerColor = when {
-        isWinningCell && player == Player.X -> MaterialTheme.colorScheme.primaryContainer
-        isWinningCell && player == Player.O -> MaterialTheme.colorScheme.tertiaryContainer
-        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+        isWinningCell && player == Player.X -> ArcadeColors.PrimaryContainer
+        isWinningCell && player == Player.O -> ArcadeColors.SecondaryContainer
+        player != null -> ArcadeColors.SurfaceContainer
+        else -> ArcadeColors.SurfaceContainerHigh
     }
 
     val borderColor = when {
-        isWinningCell && player == Player.X -> MaterialTheme.colorScheme.primary
-        isWinningCell && player == Player.O -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.outlineVariant
+        isWinningCell -> ArcadeColors.Success
+        else -> ArcadeColors.OutlineVariant
     }
 
-    val symbolColor = when (player) {
-        Player.X -> if (isWinningCell) {
-            MaterialTheme.colorScheme.onPrimaryContainer
-        } else {
-            MaterialTheme.colorScheme.primary
-        }
-        Player.O -> if (isWinningCell) {
-            MaterialTheme.colorScheme.onTertiaryContainer
-        } else {
-            MaterialTheme.colorScheme.tertiary
-        }
-        null -> MaterialTheme.colorScheme.onSurface
-    }
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val shadowOffset = 2.dp
 
-    Surface(
+    Box(
         modifier = modifier
             .aspectRatio(1f)
-            .clip(shape)
+            .padding(end = shadowOffset, bottom = shadowOffset)
+            .drawBehind {
+                if (!isPressed || !enabled) {
+                    val offsetPx = shadowOffset.toPx()
+                    drawRect(
+                        color = ArcadeColors.Shadow,
+                        topLeft = Offset(offsetPx, offsetPx),
+                        size = size,
+                    )
+                }
+            }
+            .offset(
+                x = if (isPressed && enabled) shadowOffset else 0.dp,
+                y = if (isPressed && enabled) shadowOffset else 0.dp,
+            )
+            .background(containerColor)
+            .border(if (isWinningCell) 3.dp else 2.dp, borderColor)
             .semantics { contentDescription = cellDescription }
             .clickable(
                 enabled = enabled,
+                interactionSource = interactionSource,
+                indication = null,
                 role = Role.Button,
                 onClick = onClick,
             ),
-        shape = shape,
-        color = containerColor,
-        border = BorderStroke(if (isWinningCell) 5.dp else 3.dp, borderColor),
-        tonalElevation = if (isWinningCell) 4.dp else 1.dp,
+        contentAlignment = Alignment.Center,
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            if (player != null) {
-                Text(
-                    text = player.name,
-                    fontSize = 38.sp,
-                    fontWeight = FontWeight.Normal,
-                    color = symbolColor,
-                )
-            }
+        when (player) {
+            Player.X -> PixelXSprite(modifier = Modifier.size(54.dp))
+            Player.O -> PixelOSprite(modifier = Modifier.size(54.dp))
+            null -> Unit
         }
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
+@Preview(showBackground = true, showSystemUi = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun MainMenuPreview() {
     TicTacYorTheme {
@@ -665,23 +936,24 @@ private fun MainMenuPreview() {
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
+@Preview(showBackground = true, showSystemUi = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun TicTacYorScreenPreview() {
     TicTacYorTheme {
         TicTacYorContent(
             state = GameState(
                 board = listOf(
-                    Player.X, Player.O, Player.X,
+                    Player.X, Player.O, null,
                     null, Player.X, Player.O,
                     null, null, Player.X,
                 ),
-                currentPlayer = Player.O,
+                currentPlayer = Player.X,
                 status = GameStatus.X_WINS,
                 winningLine = listOf(0, 4, 8),
                 xScore = 2,
                 oScore = 1,
                 drawScore = 1,
+                gameMode = GameMode.VS_AI,
             ),
             onCellClick = {},
             onNewGame = {},
@@ -690,5 +962,3 @@ private fun TicTacYorScreenPreview() {
         )
     }
 }
-
-
